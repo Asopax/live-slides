@@ -1,104 +1,90 @@
-**Türkçe** · [English](README.en.md)
+# live-slides
 
-# slayt-yap
+A slide skill for [Claude Code](https://claude.com/claude-code). Ask for a deck in your own language and you get one that opens step by step, with animation, live charts, sliders and 3D scenes. The output is a single HTML file that runs offline in a browser, plus a PDF.
 
-Claude Code için slayt skill'i. "Bu konuyu slayt yap" dersin, sana adım adım açılan, hareketli ve kaydırıcılı bir sunum hazırlar. Çıktı tek bir HTML dosyasıdır: internet, PowerPoint ya da kurulum istemez, tarayıcıda açılır. Yanında PDF de verir.
+![3D cover slide with an aircraft over mountains](media/cover.gif)
 
-![3B kapak slaytı](gorsel/kapak.gif)
+**3D scenes you control with sliders**
 
-## Neler yapıyor
+![Aileron, elevator and rudder moving on a 3D aircraft](media/surfaces.gif)
 
-**3B sahne ve kaydırıcı.** Kaydırıcıyı oynatınca uçak da oynar.
+**One idea per key press**
 
-![Kumanda yüzeyleri](gorsel/yuzey.gif)
+![An aircraft predicts a crash and recovers](media/collision.gif)
 
-**Adım adım anlatım.** Her tuşta bir fikir açılır, şekil de onunla birlikte ilerler.
+**Charts that recalculate while you present**
 
-![Yere çarpma uyarısı](gorsel/gcas.gif)
+![PID controller tuned with sliders](media/pid.gif)
 
-![Dönüşte irtifa kaybı](gorsel/donus.gif)
+**Your own drawing code.** A slide can carry its own canvas script. This tank with a turning turret was made that way.
 
-**Canlı grafik.** Eğriler sunum sırasında yeniden hesaplanır.
+![Tank with a turning turret](media/tank.gif)
 
-![PID](gorsel/pid.gif)
+<details>
+<summary>More examples</summary>
 
-![Yatış açısı ve stall](gorsel/stall.gif)
+![Forces and turn radius in a banked turn](media/turn.gif)
 
-**Kendi çizimin.** Bir slayta kendi canvas kodunu da koyabilirsin. Kulesi dönen bu tank ve aşağıdaki dünya öyle yapıldı.
+![Load factor and stall speed against bank angle](media/stall.gif)
 
-![Kulesi dönen tank](gorsel/tank.gif)
+![Rotating globe with an orbit](media/globe.gif)
 
-![Yörünge](gorsel/dunya.gif)
+</details>
 
-GIF'ler bu skill ile hazırlanmış sunumlardan alındı. İlk ikisinin ve stall grafiğinin kaynağı [ornek/](ornek/) klasöründe. Diğer sunumlar yalnız gösterim için burada, dosyaları repoda yok.
+The files for the cover, control surface and stall slides are in [examples/](examples/). The other GIFs come from decks made with this skill and are shown only; their files are not in this repo.
 
-## Kurulum
+## Install
 
-Gerekenler: [Claude Code](https://claude.com/claude-code), Python 3.10 veya üstü, Chrome ya da Edge.
+You need Claude Code, Python 3.10 or newer, and Chrome or Edge.
 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/Asopax/slayt-yap "$HOME\.claude\skills\slayt-yap"
+git clone https://github.com/Asopax/live-slides "$HOME\.claude\skills\live-slides"
 pip install latex2mathml
 ```
 
 macOS / Linux:
 
 ```bash
-git clone https://github.com/Asopax/slayt-yap ~/.claude/skills/slayt-yap
+git clone https://github.com/Asopax/live-slides ~/.claude/skills/live-slides
 pip install latex2mathml
 ```
 
-Claude Code'u yeniden aç. `latex2mathml` yalnız formül içeren slaytlarda gerekir.
+Restart Claude Code. `latex2mathml` is only needed for slides with formulas.
 
-Windows 11 üzerinde denendi. macOS ve Linux için tarayıcı yolları ekli ama denenmedi. Yazı tipleri Windows'a göre seçildiği için orada görünüm biraz değişebilir.
+Tested on Windows 11. Browser paths for macOS and Linux are included but untested. The fonts were chosen for Windows, so the look may differ slightly there.
 
-## Kullanım
-
-Claude Code'da:
+## Use
 
 ```
-/slayt-yap Bernoulli denklemini 6 slaytta anlat, kaynak: ders_notu.pdf
+/live-slides Explain Bernoulli's equation in 6 slides, source: lecture.pdf
 ```
 
-Örnekleri kendin derlemek istersen:
+Or build an example yourself from the repo folder:
 
 ```
-python sistem/yap.py ornek/ucus3b.html deneme.html --pdf --canli
+python engine/build.py examples/flight3d.html demo.html --pdf --live
 ```
 
-Derleyici her seferinde sunumu kontrol eder: kutuya sığmayan yazı, çakışan etiket, boş adım, JavaScript hatası. `--canli` bütün adımları ve kaydırıcıları gerçek tarayıcıda dener, kare hızını ölçer.
+The builder checks every deck for overflowing text, overlapping labels, empty steps and JavaScript errors. `--live` plays the whole deck in a real browser and measures the frame rate.
 
-## Sunum tuşları
+Slides can be in any language. The presentation buttons come in English and Turkish (`"lang":"tr"`).
 
-| Tuş | İş |
-|---|---|
-| → veya boşluk | ileri |
-| ← | geri |
-| R | slaytı baştan oynat |
-| O | bütün slaytlar |
-| N | konuşma notları |
-| P | ayrı pencerede sunucu ekranı |
-| F | tam ekran |
-| L | lazer |
-| M | animasyonu durdur |
+| Key | Action | Key | Action |
+|---|---|---|---|
+| → or space | next | P | presenter view |
+| ← | back | F | full screen |
+| R | replay slide | L | laser pointer |
+| O | overview | M | pause animation |
+| N | notes | | |
 
-## Klasörler
+## Limits
 
-| Yer | İçerik |
-|---|---|
-| `SKILL.md` | Claude'un okuduğu yönerge |
-| `sistem/` | slayt motoru, 3B çizici, derleyici, canlı test |
-| `ornek/` | bir Türkçe grafik örneği, bir İngilizce 3B örnek |
-| `varlik/` | genel uçak modeli ve onu üreten betik |
+- No `.pptx` output.
+- The aircraft is a generic model, not a real one. The model format is described at the top of [assets/make_aircraft.py](assets/make_aircraft.py).
+- Check the numbers and sources yourself before you present.
 
-## Sınırlar
-
-- `.pptx` üretmez.
-- Uçak modeli geneldir, gerçek bir uçağı temsil etmez. Kendi modelini eklemek için biçim [varlik/ornek_ucak.py](varlik/ornek_ucak.py) dosyasının başında yazıyor.
-- Sayıları ve kaynakları sunumdan önce sen kontrol et.
-
-## Lisans
+## License
 
 [MIT](LICENSE)

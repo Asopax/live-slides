@@ -1,77 +1,79 @@
 ---
-name: slayt-yap
-description: Adım adım açılan, canlı animasyonlu, 3B sahneli, kaydırıcılı sunum üretir (tek dosyalık çevrimdışı HTML + PDF). Kullanıcı "slayt yap", "sunum hazırla", "sunu", "slaytlaştır", "ders/toplantı/jüri sunumu" dediğinde KULLAN. Builds live, step-by-step animated slide decks with 3D scenes and sliders as one offline HTML file plus PDF. Use when the user asks for slides, a deck or a presentation. Not for .pptx output.
+name: live-slides
+description: Builds live, step-by-step animated slide decks with 3D scenes, sliders and recalculating charts, as one offline HTML file plus a PDF. Use when the user asks for slides, a deck, a presentation, a lecture, or a talk, in any language. Not for .pptx output.
 ---
 
-# slayt-yap: canlı slayt sistemi
+# live-slides
 
-Motor hazırdır, yeniden yazma. Yalnız içerik dosyası yaz. Slaytları kullanıcının dilinde yaz; İngilizce deste için ayara `"dil":"en"` ekle.
-Aşağıdaki `<skill>`, bu dosyanın bulunduğu klasördür.
+The engine is ready. Do not rewrite it; write only the content file. Write the slides in the user's language.
+`<skill>` below is the folder that contains this file.
 
-## Akış
+## Workflow
 
-1. **Kaynağı oku, iddiaları çıkar.** Her slayt bir soruya cevap verir. Sayı ve formülün kaynağı belli olmalı. Veri uydurma;
-   emin olmadığın yere `DOĞRULANMALI` (`TO VERIFY`), varsayıma `VARSAYIM` (`ASSUMPTION`) yaz. Derleyici bunları sayar.
-2. **İçeriği yaz:** projenin çıktı klasöründe `<ad>.html`. Grafik ve kaydırıcı için `<skill>/ornek/sablon.html`, 3B sahne için `<skill>/ornek/ucus3b.html` örnektir.
-3. **Derle** (kontrol otomatik çalışır):
+1. **Read the source and list its claims.** Every slide answers one question. Every number and formula needs a known source. Never invent data:
+   write `TO VERIFY` where you are not sure and `ASSUMPTION` where you assume something. The builder counts both.
+2. **Write the content** as `<name>.html` in the project's output folder. Start from `<skill>/examples/template.html` for charts and sliders,
+   and from `<skill>/examples/flight3d.html` for 3D scenes.
+3. **Build** (the check runs automatically):
    ```
-   python "<skill>/sistem/yap.py" "<icerik.html>" "<cikti.html>" --pdf --canli
+   python "<skill>/engine/build.py" "<content.html>" "<output.html>" --pdf --live
    ```
-4. `SORUN YOK` ve bütün satırlar `GEÇTİ` olana kadar düzelt. Çıkış kodu 0 olmalı.
-5. **Bir kez gözle bak:** `--png 3:2 5:1` (slayt:adım). Görüntüleri tek bir küçük kontak sayfasında birleştir, sonra PNG'leri sil.
-6. Kullanıcıya HTML ve PDF'in yolunu ver, `DOĞRULANMALI` kalanları söyle.
+4. Fix problems until it prints `NO ISSUES` and every live test line says `PASS`. The exit code must be 0.
+5. **Look at it once:** `--png 3:2 5:1` (slide:step). Combine the images into one small contact sheet, then delete the PNGs.
+6. Give the user the paths of the HTML and the PDF, and list anything still marked `TO VERIFY`.
 
-## İçerik ilkeleri
+## Content rules
 
-- Başlık sorudur. En fazla iki fikir kutusu olur ve kutular cevabı söyler. Kutunun `data-adim`'i, anlattığı şekil grubuyla aynı olur.
-- Slaytta kısa cümle. Ayrıntı, sınıfa sorulacak soru ve beklenen itirazlar `<aside class="not">` içinde, adım adım.
-- Anlatılan şey hareketliyse göster: kaydırıcı, canlı grafik, 3B sahne. Süs için animasyon koyma.
-- Şematik, büyütülmüş veya temsilî olan her şeyi slaytta ya da notta söyle.
-- Her içerik slaytında `<aside class="kaynaklar" data-kisa="...">`, sonda kaynakça.
+- The title is a question. Use at most two idea boxes (three only when the topic really has three parts); the boxes state the answer. A box has the same `data-step` as the part of the figure it explains.
+- Keep slide text short. Details, questions for the audience and likely objections go in `<aside class="notes">`, step by step.
+- If the subject moves, show it moving: slider, live chart, 3D scene. No animation for decoration.
+- Say on the slide or in the notes when something is schematic, enlarged or only representative.
+- Every content slide has `<aside class="sources" data-short="...">`. End the deck with a references slide.
 
-## İçerik dosyası
+## Content file
 
-Başta `<script type="application/json" id="deste">`: `baslik, ust, dil? ("tr" | "en"), tema ("ders" lacivert | "antrasit" antrasit-kırmızı), logo?, model?, bolumler:[{ad,kisa,aciklama,sahne?}]`.
-`logo` ve `model` önce içeriğin yanında, sonra `<skill>/varlik/` içinde aranır. Yerel resimler gömülür, `\( \)` formülleri MathML olur (HTML içinde; SVG metninde düz yazı kullan).
+Starts with `<script type="application/json" id="deck">`: `title, header, lang? ("en" default | "tr"), theme ("navy" | "charcoal"), logo?, model?, sections:[{name,short,description,scene?}]`.
+`lang` sets the language of the buttons. For another language, keep `"en"` or add its strings to `engine/engine.js`.
+`logo` and `model` are looked up next to the content file first, then in `<skill>/assets/`. Local images are embedded. `\( \)` formulas become MathML (in HTML only; use plain text inside SVG).
 
-`<section class="slayt" id data-bolum="1" data-tip data-baslik>`; tipler: `soru` (varsayılan), `tam` (kutusuz), `yan` (kutular solda), `kapak`, `icindekiler`, `kaynakca`.
-Yerleşim: `.fikirler > .fikir.a/.b/.c` (üç kutu: `.fikirler.uc`), altında `.gorsel` 1440×540 (`tam`: 1440×682), içinde önce `canvas`, sonra `svg viewBox="0 0 1440 540"`, sonra `label.surgu`.
+`<section class="slide" id data-section="1" data-type data-title>`. Types: `question` (default), `full` (no idea boxes), `side` (boxes on the left), `cover`, `contents`, `references`.
+Layout: `.ideas > .idea.a/.b/.c` (three boxes: `.ideas.three`), then `.figure` at 1440×540 (`full`: 1440×682). Inside the figure: `canvas` first, then `svg viewBox="0 0 1440 540"`, then `label.slider`.
 
-| Öznitelik | İş |
+| Attribute | Effect |
 |---|---|
-| `data-adim="n"` / `data-cik="n"` | n. adımda belirir / kaybolur |
-| `data-solma="n"` | n. adımda soluklaşır |
-| `data-ok="17"` | path ucuna ok başı |
-| `data-say="0.55" data-hane data-ek` | sayarak artan rakam |
-| `data-adima="n"`, `data-git="i"` | tıklayınca adıma / slayta (0'dan) git |
+| `data-step="n"` / `data-out="n"` | appears / disappears at step n |
+| `data-dim="n"` | fades back at step n |
+| `data-arrow="17"` | arrowhead at the end of a path |
+| `data-count="0.55" data-decimals data-prefix data-suffix` | number that counts up |
+| `data-tostep="n"`, `data-goto="i"` | click to go to a step / slide (slides count from 0) |
 
-SVG yazı: `b` başlık, `k` küçük, `dev` büyük sayı, `o` orta, `s` sağa yaslı, `bz` beyaz, `vr` vurgu, `mv` mavi, `ik` ikinci; `golgeli` 3B üstünde okunur yazı.
-Şekil: `kutu dolu dolu-v dolu-m hafif hafif-v cam koyu`, çizgi `hat` + `v m i g ince kesik`, `eksen`, `izgara`. Yazı en az 17 px.
-Giriş animasyonu: `ciz belir sira buyu-x buyu-y`, gecikme `style="--g:.3s"`; sürekli: `ak` (akan çizgi), `nabiz`.
+SVG text: `t-title`, `t-small`, `t-big` (large number), `t-mid` (centred), `t-end` (right-aligned), `t-white`, `t-accent`, `t-blue`, `t-second`; `halo` keeps text readable over 3D.
+Shapes: `box fill fill-accent fill-blue soft soft-accent glass dark`. Lines: `line` + `accent blue second muted thin dashed`, `axis`, `grid`. Smallest text: 17 px.
+Entrance animation: `draw appear stagger grow-x grow-y`, delay with `style="--g:.3s"`. Continuous: `flow` (moving dashes), `pulse`.
 
-Betik: `Slayt.kur('slayt-id', s => ({sifirla(){}, adim(n, aninda){}, kare(t, dt){}}))`. `aninda` true ise son hâli hemen göster (PDF ve geri gitme bunu kullanır).
-Slayt betiklerinde başka `<script>` türü veya dış kütüphane kullanma.
+Script: `Deck.setup('slide-id', s => ({reset(){}, step(n, instant){}, frame(t, dt){}}))`. When `instant` is true, show the final state at once (the PDF and going back use this).
+Use only plain `<script>` tags in slides, with no external libraries.
 
-## 3B sahne
+## 3D scenes
 
-`<canvas data-sahne="ad" data-adim="1" style="left;top;width;height">` ve
-`Uc.sahneler.ad = (t, adim, tuval) => ({...})`. Eksen: X ileri, Y sol, Z yukarı, metre. Açılar derece: `yon:[sapma sağ +, yunuslama burun yukarı +, yatış sağ +]`.
+`<canvas data-scene="name" data-step="1" style="left;top;width;height">` and
+`Scene3D.scenes.name = (t, step, canvas) => ({...})`. Axes: X forward, Y left, Z up, metres. Angles in degrees: `attitude:[yaw right +, pitch nose up +, bank right +]`.
 
-- `kamera: Y3.k([goz],[hedef],fov)`, `gok:1`, `arazi:{z,kay:[t*8,0],sirt:[y0,y1,yükseklik],olcek,sis}`, `izgara:{z,r}`, `taban:{z,alan,renk,alfa,aralik}`, `golge:z`
-- `ucak:[{konum,yon,olcek,kanatcik,elevator,dumen,vurgu:1,tel:true,isik,alfa}]`: `"model":"ornek_ucak.bin"` gerekir. `tel` = tel kafes.
-  Yüzey işaretleri: `kanatcik` + sağa yatırır, `elevator` − burnu kaldırır, `dumen` + burnu sağa çevirir.
-- `serit:[{n:[[x,y,z],...],renk,en,kesik,dolu,kay,uc,alfa,on:true}]`: iz, yörünge, akış çizgisi
-- `sonra: c => Uc.yer(c,[x,y,z])`: 3B noktayı tuval pikseline çevirir, SVG etiketi oraya taşınır
-- Uçak olmayan sahnede (`arazi`, `gok`, `serit`, `izgara`) model gömmeye gerek yok.
-- `ornek_ucak.bin` genel bir uçaktır. Gerçek bir uçağı onunla gösterirsen modelin temsilî olduğunu yaz. Kendi modelin için biçim `varlik/ornek_ucak.py` başındadır.
+- `camera: S3.cam([eye],[target],fov)`, `sky:1`, `terrain:{z,offset:[t*8,0],ridge:[y0,y1,height],scale,fog}`, `grid:{z,r}`, `floor:{z,area,color,alpha,spacing}`, `shadow:z`
+- `aircraft:[{position,attitude,scale,aileron,elevator,rudder,highlight:1,wire:true,light,alpha}]` needs `"model":"aircraft.bin"`. `wire` draws a wireframe.
+  Surface signs: `aileron` + rolls right, `elevator` − raises the nose, `rudder` + yaws right.
+- `ribbon:[{n:[[x,y,z],...],color,width,dash,duty,offset,fade,alpha,top:true}]`: trails, trajectories, streamlines
+- `after: c => Scene3D.project(c,[x,y,z])` converts a 3D point to canvas pixels, so an SVG label can follow it
+- Scenes without an aircraft (`terrain`, `sky`, `ribbon`, `grid`) do not need a model.
+- `aircraft.bin` is a generic aircraft. If you use it for a real one, say that the model is only representative. The format for your own model is at the top of `assets/make_aircraft.py`.
 
-Tuzaklar: JS'te `-(x)**2` sözdizimi hatasıdır, `-((x)**2)` yaz. Etiketleri açık arazinin üstüne çıplak koyma, `koyu` veya `cam` kutu kullan.
+Pitfalls: `-(x)**2` is a syntax error in JS, write `-((x)**2)`. Do not put bare labels over bright terrain; use a `dark` or `glass` box.
 
-## Sunum tuşları
+## Keys
 
-→/boşluk ileri, ← geri, R baştan, O slaytlar, N notlar, P sunucu ekranı, F tam ekran, L lazer, M animasyonu durdur.
-Motor, işletim sisteminin "animasyonları azalt" ayarına bilerek uymaz; M tuşu durdurur.
+→/space next, ← back, R replay, O overview, N notes, P presenter view, F full screen, L laser, M pause animation.
+The engine ignores the operating system's "reduce motion" setting on purpose; M stops the motion.
 
-## PowerPoint istenirse
+## If the user needs PowerPoint
 
-Bu sistem .pptx üretmez. Teslim şartı .pptx ise bunu kullanıcıya söyle ve dosyayı ayrı hazırla.
+This system does not produce .pptx. If the deliverable must be .pptx, tell the user and prepare that file separately.

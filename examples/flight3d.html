@@ -1,0 +1,42 @@
+<script type="application/json" id="deck">
+{"title":"How does an aircraft turn?","header":"3D example deck","theme":"charcoal","model":"aircraft.bin",
+ "sections":[{"name":"Control surfaces","short":"Controls","scene":"section1","description":"Three surfaces, three rotations"}]}
+</script>
+
+<script>
+Object.assign(Scene3D.scenes,{
+ cover:t=>({camera:S3.cam([2.4+.12*Math.sin(t*.17),-2.5,.66+.08*Math.sin(t*.23)],[-.5,-.5,0],31),sky:1,terrain:{z:-17,offset:[t*7,0],ridge:[30,150,75]},
+  aircraft:[{attitude:[0,3+1.2*Math.sin(t*.6),-7+4*Math.sin(t*.45)],aileron:4*Math.cos(t*.45),light:1.1}],
+  ribbon:[-.88,.88].map(k=>({n:S3.points(40,u=>[-.15-u*5,k,.11+(k>0?-.11:.11)*Math.cos(t*.45-u*1.2)*.7+.02*Math.sin(u*9-t*4)]),color:'#ffffff',width:.014,fade:1.2,alpha:.55}))}),
+ section1:t=>({camera:S3.cam([-2.4,-1.8,1.4],[-.15,0,.02],30),sky:1,aircraft:[{attitude:[0,2,10*Math.sin(t)],aileron:16*Math.cos(t),elevator:10*Math.sin(t*.7),rudder:14*Math.sin(t*.8),highlight:1}]})});
+</script>
+
+<section class="slide" data-type="cover" data-title="How does an aircraft turn?">
+ <canvas class="full3d" data-scene="cover"></canvas><div class="scrim"></div>
+ <div class="rule"></div><h1>How does an aircraft turn?</h1>
+ <p class="subtitle">A live 3D deck in a single HTML file</p><p class="byline">Example deck · generic aircraft model</p>
+ <aside class="notes">Opening question: "Which part of the aircraft moves first when the pilot wants to turn?"</aside>
+</section>
+
+<section class="slide" id="surfaces" data-section="1" data-title="Which surface makes which motion?">
+ <div class="ideas"><div class="idea a" data-step="1">Ailerons roll the aircraft, the elevator pitches it, and the rudder yaws it.</div><div class="idea b" data-step="2">The deflected surface pushes air one way, and the aircraft rotates the other way.</div></div>
+ <div class="figure"><canvas data-scene="surfaces" data-step="1" style="left:0;top:0;width:960px;height:540px"></canvas><svg viewBox="0 0 1440 540" role="img" aria-label="Control surface deflections and the motion they create">
+  <g data-step="1"><rect class="box" x="990" width="450" height="540" rx="13"/><text class="t-title" x="1020" y="48">Move the surfaces</text>
+   <text class="t-small" x="1020" y="104">Aileron: roll</text><text class="t-small" x="1020" y="224">Elevator: pitch</text><text class="t-small" x="1020" y="344">Rudder: yaw</text></g>
+  <g data-step="2"><rect class="dark" x="24" y="470" width="640" height="46" rx="9"/><text class="t-white" x="44" y="501" id="cs-m" style="font-size:22px"></text></g>
+ </svg>
+ <label class="slider" data-step="1" style="left:1020px;top:120px;width:390px"><input type="range" id="cs-a" min="-20" max="20" value="0" aria-label="Aileron"><output id="cs-ao"></output></label>
+ <label class="slider" data-step="1" style="left:1020px;top:240px;width:390px"><input type="range" id="cs-e" min="-20" max="20" value="0" aria-label="Elevator"><output id="cs-eo"></output></label>
+ <label class="slider" data-step="1" style="left:1020px;top:360px;width:390px"><input type="range" id="cs-r" min="-20" max="20" value="0" aria-label="Rudder"><output id="cs-ro"></output></label></div>
+ <script>Deck.setup('surfaces',s=>{const q=x=>s.querySelector(x);let v={a:0,e:0,r:0},d=[0,0,0];
+  Scene3D.scenes.surfaces=t=>({camera:S3.cam([-2.75,-1.75,1.35],[-.14,0,0],31),sky:1,terrain:{z:-24,offset:[t*8,0],ridge:[40,190,60]},aircraft:[{attitude:d,aileron:v.a,elevator:v.e,rudder:v.r,highlight:1,light:1.1}]});
+  const draw=()=>{for(const k in v)q('#cs-'+k+'o').textContent=v[k]+'°';const m=[];if(v.a)m.push(v.a>0?'rolls right':'rolls left');if(v.e)m.push(v.e<0?'pitches up':'pitches down');if(v.r)m.push(v.r>0?'yaws right':'yaws left');q('#cs-m').textContent=m.length?'The aircraft '+m.join(', '):'All surfaces are neutral'};
+  for(const k in v)q('#cs-'+k).oninput=e=>{v[k]=+e.target.value;draw()};draw();
+  return{reset(){v={a:0,e:0,r:0};d=[0,0,0];for(const k in v)q('#cs-'+k).value=0;draw()},frame(t,dt){const h=[v.r*1.1,-v.e*.9,v.a*1.8];d=d.map((x,i)=>x+(h[i]-x)*Math.min(1,dt*3))}}});</script>
+ <aside class="notes">Step 1: Move one slider at a time and ask the class which way the aircraft will rotate.
+
+Step 2: The attitude shown is schematic. In a real aircraft a constant deflection gives a rotation rate, not a fixed angle.</aside>
+ <aside class="sources" data-short="schematic motion, not a flight simulation"><span>Put the file name and page number of your source here.</span></aside>
+</section>
+
+<section class="slide" data-type="references" data-title="Sources"><ol class="references"><li><b>Your source</b>File name, page number.</li></ol><aside class="notes">Put your closing question here.</aside></section>
