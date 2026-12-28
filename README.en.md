@@ -18,6 +18,10 @@ A slide skill for Claude Code ("slayt yap" is Turkish for "make slides"). Ask fo
 
 ![PID](gorsel/pid.gif)
 
+**Your own drawing code.** A slide can carry its own canvas script. This tank with a turning turret was made that way.
+
+![Tank with a turning turret](gorsel/tank.gif)
+
 More GIFs are in the [Turkish README](README.md). They come from decks made with this skill. The sources for the two aircraft slides above are in [ornek/](ornek/); the other decks are shown only, and their files are not in this repo.
 
 ## Install

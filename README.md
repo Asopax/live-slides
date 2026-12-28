@@ -24,7 +24,9 @@ Claude Code için slayt skill'i. "Bu konuyu slayt yap" dersin, sana adım adım 
 
 ![Yatış açısı ve stall](gorsel/stall.gif)
 
-**Kendi çizimin.** Bir slayta kendi canvas kodunu da koyabilirsin. Bu dünya öyle yapıldı.
+**Kendi çizimin.** Bir slayta kendi canvas kodunu da koyabilirsin. Kulesi dönen bu tank ve aşağıdaki dünya öyle yapıldı.
+
+![Kulesi dönen tank](gorsel/tank.gif)
 
 ![Yörünge](gorsel/dunya.gif)
 
