@@ -1,0 +1,32 @@
+<script type="application/json" id="deste">
+{"baslik":"Yatış ve stall","ust":"Şablon deste","tema":"ders",
+ "bolumler":[{"ad":"Dönüşte stall","kisa":"Stall","aciklama":"Yatış açısı büyüdükçe uçak neden daha hızlı uçmak zorunda"}]}
+</script>
+
+<section class="slayt" data-tip="kapak" data-baslik="Yatan uçak neden erken stall olur?">
+ <svg class="art" viewBox="0 0 1600 900" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><path class="ak" stroke-width="3" opacity=".5" d="M700 330C900 330 960 250 1130 262S1400 390 1600 372"/><path class="ak" stroke-width="3" opacity=".5" d="M700 420C880 420 950 400 1090 440S1400 480 1600 452"/><path stroke-width="4" fill="#ffffff22" d="M860 392C900 330 1050 318 1390 440C1200 432 980 440 860 392Z"/></g></svg>
+ <div class="serit"></div><h1>Yatan uçak neden erken stall olur?</h1>
+ <p class="alt-baslik">Yük faktörü ile stall hızı arasındaki bağ</p><p class="imza">Ders adı · tarih</p>
+ <aside class="not">Açılış sorusu: "Aynı hızda düz uçarken sorun yok, dönünce neden stall oluyor?"</aside>
+</section>
+
+<section class="slayt" data-tip="icindekiler" data-baslik="Hangi sorulara cevap arıyoruz?"><aside class="not">Satıra tıklayınca bölüme gider.</aside></section>
+
+<section class="slayt" id="stall" data-bolum="1" data-baslik="Yatış açısı stall hızını ne kadar büyütür?">
+ <div class="fikirler"><div class="fikir a" data-adim="1">İrtifayı koruyan bir dönüşte taşıma ağırlıktan büyüktür. Oranı yük faktörü \(n\) verir.</div><div class="fikir b" data-adim="2">Stall hızı yük faktörünün kareköküyle büyür. 60° yatışta artış %41 olur.</div></div>
+ <div class="gorsel"><svg viewBox="0 0 1440 540" role="img" aria-label="Yatış açısına göre yük faktörü ve stall hızı oranı">
+  <g data-adim="1"><rect class="kutu" width="470" height="540" rx="13"/><text class="k" x="30" y="50">Yatış açısı</text><text class="dev" x="30" y="100" id="st-f"></text><text class="k" x="30" y="190">Yük faktörü, n = 1/cos φ</text><text class="dev mv" x="30" y="240" id="st-n"></text></g>
+  <g data-adim="2"><text class="k" x="30" y="330">Stall hızı, düz uçuşun kaç katı</text><text class="dev vr" x="30" y="380" id="st-v"></text><rect class="kutu" x="510" width="930" height="540" rx="13"/><text class="b" x="545" y="48">Düz uçuşa göre oran</text><g id="st-g"></g></g>
+ </svg><label class="surgu" data-adim="1" style="left:30px;top:462px;width:410px">Yatır<input type="range" id="st-s" min="0" max="70" value="30"></label></div>
+ <script>Slayt.kur('stall',s=>{const q=x=>s.querySelector(x),tr=(v,h)=>v.toLocaleString('tr-TR',{minimumFractionDigits:h,maximumFractionDigits:h}),X=f=>600+f*11.2,Y=k=>460-(k-1)*180,n=f=>1/Math.cos(f*Math.PI/180);
+  const yol=g=>'M'+Array.from({length:71},(_,f)=>X(f).toFixed(1)+' '+Y(g(f)).toFixed(1)).join('L');
+  q('#st-g').innerHTML=[1,2,3].map(k=>`<path class="izgara" d="M600 ${Y(k)}H1400"/><text class="k s" x="586" y="${Y(k)+6}">${k}</text>`).join('')+[0,20,40,60].map(f=>`<text class="k o" x="${X(f)}" y="490">${f}°</text>`).join('')+`<text class="k s" x="1400" y="522">Yatış açısı</text><path class="hat m ciz" d="${yol(n)}"/><path class="hat v ciz" d="${yol(f=>Math.sqrt(n(f)))}" style="--g:.5s"/><text class="b mv s" x="1330" y="140">Yük faktörü</text><text class="b vr s" x="1395" y="400">Stall hızı</text><path id="st-i" class="hat g ince kesik"/><circle id="st-a" r="10" class="dolu-m"/><circle id="st-b" r="10" class="dolu-v"/>`;
+  let f=30;const ciz=()=>{q('#st-f').textContent=f+'°';q('#st-n').textContent=tr(n(f),2);q('#st-v').textContent=tr(Math.sqrt(n(f)),2)+' kat';q('#st-i').setAttribute('d',`M${X(f)} 460V${Y(n(f))}`);for(const[i,v]of[['#st-a',n(f)],['#st-b',Math.sqrt(n(f))]]){q(i).setAttribute('cx',X(f));q(i).setAttribute('cy',Y(v))}};
+  q('#st-s').oninput=e=>{f=+e.target.value;ciz()};ciz();return{sifirla(){f=30;q('#st-s').value=30;ciz()}}});</script>
+ <aside class="not">1. adım: Kaydırıcıyı 60'a getir, yük faktörü 2 oluyor.
+
+2. adım: Karekök yüzünden stall hızı daha yavaş büyüyor, ama 60 derecede yine de 1,41 kat.</aside>
+ <aside class="kaynaklar" data-kisa="(slaytta yok, ek bilgi) n = 1/cos φ, koordineli düz dönüş"><span>Buraya ders dosyası ve slayt numarası yazılır.</span></aside>
+</section>
+
+<section class="slayt" data-tip="kaynakca" data-baslik="Kaynaklar"><ol class="kaynakca"><li><b>Ders notu</b>Dosya adı, slayt numarası.</li></ol><aside class="not">Kapanış sorusu buraya.</aside></section>
